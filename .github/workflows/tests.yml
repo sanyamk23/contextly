@@ -11,11 +11,19 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Ubuntu 26.04 has no prebuilt Python 3.9, so the oldest supported
+    # interpreter runs on the 22.04 image.
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.12", "3.14"]
+        include:
+          - python-version: "3.9"
+            os: ubuntu-22.04
+          - python-version: "3.12"
+            os: ubuntu-latest
+          - python-version: "3.14"
+            os: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
