@@ -1,7 +1,7 @@
 You are working on contextly-cli: Generate compact context files for AI coding agents.
 
 Tech Stack:
-- Python (20 files)
+- Python (26 files)
 
 Architecture: Built with pip. Medium codebase (17 source files). Has 9 test files (2:1 source-to-test ratio).
 
