@@ -5,8 +5,8 @@
 <br/>
 
 > **Every AI coding session starts by re-reading your entire codebase.**
-> contextly replaces that with a compact brief: 312 tokens instead of 8,780
-> on this repo, a measured 96.4% reduction.
+> contextly replaces that with a compact brief: 312 tokens instead of 8,818
+> on this repo, a measured 96.5% reduction.
 
 > **Install:** `pip install contextly-cli`
 >
@@ -39,10 +39,10 @@
 Every session starts from the source tree. The agent reads files to learn the
 layout, conventions, and entry points again.
 
-On this repository that is **8,780 source tokens** across 17 source files,
+On this repository that is **8,818 source tokens** across 17 source files,
 counted with the estimator in `contextly/cost/estimator.py`.
 
-44 files, 2,293 source lines, read again before the first useful token of work.
+44 files, 2,299 source lines, read again before the first useful token of work.
 
 </td>
 <td width="50%" valign="top">
@@ -64,7 +64,7 @@ $ contextly check
 The agent reads a **312-token** brief with the same structure, conventions, and
 entry points.
 
-**96.4% fewer context tokens**, measured on 2026-12-07.
+**96.5% fewer context tokens**, measured on 2026-12-07.
 
 </td>
 </tr>
@@ -88,7 +88,7 @@ a smaller baseline. Run `contextly cost` on your own project for its numbers.
 
 <br/>
 
-Measured on this repository on 2026-12-07: 8,780 source tokens against a
+Measured on this repository on 2026-12-07: 8,818 source tokens against a
 312-token generated brief. Costs use the published input prices in
 `contextly/cost/estimator.py` (USD per 1M tokens, early 2026). Output tokens,
 prompt caching, and subscription pricing are not included.
@@ -103,44 +103,44 @@ prompt caching, and subscription pricing are not included.
 </tr>
 <tr>
 <td><strong>Claude Opus 4</strong></td>
-<td>$0.1317</td>
+<td>$0.1323</td>
 <td>$0.0047</td>
-<td style="color:#22c55e;font-weight:bold">96.4%</td>
+<td style="color:#22c55e;font-weight:bold">96.5%</td>
 <td style="color:#22c55e;font-weight:bold">$1.27</td>
 </tr>
 <tr>
 <td><strong>Claude Sonnet 4</strong></td>
-<td>$0.0263</td>
+<td>$0.0265</td>
 <td>$0.0009</td>
-<td style="color:#22c55e;font-weight:bold">96.4%</td>
+<td style="color:#22c55e;font-weight:bold">96.5%</td>
 <td style="color:#22c55e;font-weight:bold">$0.25</td>
 </tr>
 <tr>
 <td><strong>GPT-4o</strong></td>
-<td>$0.0219</td>
+<td>$0.0220</td>
 <td>$0.0008</td>
-<td style="color:#22c55e;font-weight:bold">96.4%</td>
+<td style="color:#22c55e;font-weight:bold">96.5%</td>
 <td style="color:#22c55e;font-weight:bold">$0.21</td>
 </tr>
 <tr>
 <td><strong>GPT-4.1</strong></td>
 <td>$0.0176</td>
 <td>$0.0006</td>
-<td style="color:#22c55e;font-weight:bold">96.4%</td>
+<td style="color:#22c55e;font-weight:bold">96.5%</td>
 <td style="color:#22c55e;font-weight:bold">$0.17</td>
 </tr>
 <tr>
 <td><strong>Gemini 2.5 Pro</strong></td>
 <td>$0.0110</td>
 <td>$0.0004</td>
-<td style="color:#22c55e;font-weight:bold">96.4%</td>
+<td style="color:#22c55e;font-weight:bold">96.5%</td>
 <td style="color:#22c55e;font-weight:bold">$0.11</td>
 </tr>
 <tr>
 <td><strong>Claude Haiku 3.5</strong></td>
-<td>$0.0070</td>
+<td>$0.0071</td>
 <td>$0.0002</td>
-<td style="color:#22c55e;font-weight:bold">96.4%</td>
+<td style="color:#22c55e;font-weight:bold">96.5%</td>
 <td style="color:#22c55e;font-weight:bold">$0.07</td>
 </tr>
 </table>
@@ -153,10 +153,10 @@ Claude Sonnet 4 input pricing, 20 sessions per day, 30 days.
 
 | Team Size | Sessions/Month | Monthly Cost (Before) | Monthly Cost (After) | **You Save** |
 |---|---|---|---|---|
-| 1 dev | 600 | $15.80 | $0.56 | **$15.24/mo** |
-| 5 devs | 3,000 | $79.02 | $2.81 | **$76.21/mo** |
-| 10 devs | 6,000 | $158.04 | $5.62 | **$152.42/mo** |
-| 20 devs | 12,000 | $316.08 | $11.23 | **$304.85/mo** |
+| 1 dev | 600 | $15.87 | $0.56 | **$15.31/mo** |
+| 5 devs | 3,000 | $79.36 | $2.81 | **$76.55/mo** |
+| 10 devs | 6,000 | $158.72 | $5.62 | **$153.11/mo** |
+| 20 devs | 12,000 | $317.45 | $11.23 | **$306.22/mo** |
 
 ---
 

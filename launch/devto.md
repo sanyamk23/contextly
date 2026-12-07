@@ -14,8 +14,8 @@ Every Claude Code, Cursor, or Copilot session starts by loading source files so
 the model can learn the project layout, conventions, and entry points. That work
 repeats every session.
 
-On the contextly repository, the source files total 8,780 tokens by the tool's
-own estimator. The generated context file is 312 tokens. That is a 96.4%
+On the contextly repository, the source files total 8,818 tokens by the tool's
+own estimator. The generated context file is 312 tokens. That is a 96.5%
 reduction, measured on 2026-12-07, not estimated from a hypothetical repo.
 
 ### How It Works
@@ -44,11 +44,11 @@ Measured on the contextly repo:
 
 | Metric | Value |
 |---|---|
-| Source tokens | 8,780 |
+| Source tokens | 8,818 |
 | Context file tokens | 312 |
-| Reduction | 96.4% |
+| Reduction | 96.5% |
 | Files scanned | 44 |
-| Source lines | 2,293 |
+| Source lines | 2,299 |
 
 `contextly cost` counts up to the first 30 source files. This repo has 17,
 so the baseline is the full source set. A different repository will produce different numbers. Run
@@ -60,10 +60,10 @@ Input pricing from `contextly/cost/estimator.py`, USD per 1M tokens, early 2026.
 
 | Provider | Without Context | With Context | Saved |
 |---|---|---|---|
-| Claude Opus 4 | $0.1317 | $0.0047 | 96.4% |
-| Claude Sonnet 4 | $0.0263 | $0.0009 | 96.4% |
-| GPT-4o | $0.0219 | $0.0008 | 96.4% |
-| Gemini 2.5 Pro | $0.0110 | $0.0004 | 96.4% |
+| Claude Opus 4 | $0.1323 | $0.0047 | 96.5% |
+| Claude Sonnet 4 | $0.0265 | $0.0009 | 96.5% |
+| GPT-4o | $0.0220 | $0.0008 | 96.5% |
+| Gemini 2.5 Pro | $0.0110 | $0.0004 | 96.5% |
 
 ### CI Integration
 

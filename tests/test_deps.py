@@ -84,6 +84,35 @@ def test_bracketed_extra_does_not_break_the_array(tmp_path: Path) -> None:
     assert names(result.dependencies) == ["requests[socks]", "httpx"]
 
 
+def test_requirements_extras_stay_in_the_name(tmp_path: Path) -> None:
+    (tmp_path / "requirements.txt").write_text(
+        "fastapi>=0.100.0\nuvicorn[standard]>=0.20.0\nrequests[socks]>=2.0\n"
+    )
+
+    result = analyze_dependencies(tmp_path)
+
+    assert result is not None
+    assert names(result.dependencies) == [
+        "fastapi",
+        "uvicorn[standard]",
+        "requests[socks]",
+    ]
+    assert result.dependencies[1].version == ">=0.20.0"
+    assert result.dependencies[2].version == ">=2.0"
+
+
+def test_requirements_comments_and_options_are_skipped(tmp_path: Path) -> None:
+    (tmp_path / "requirements.txt").write_text(
+        "# comment\n-r other.txt\n--index-url https://example.com\ndjango>=5.0 ; python_version >= \"3.10\"\n"
+    )
+
+    result = analyze_dependencies(tmp_path)
+
+    assert result is not None
+    assert names(result.dependencies) == ["django"]
+    assert result.dependencies[0].version == '>=5.0 ; python_version >= "3.10"'
+
+
 def test_invalid_toml_falls_back_to_requirements(tmp_path: Path) -> None:
     write_pyproject(tmp_path, "[project\nbroken = ")
     (tmp_path / "requirements.txt").write_text("flask>=3.0\n")

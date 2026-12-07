@@ -5,9 +5,9 @@ Draft. Re-check the benchmark and test count immediately before posting.
 ## Tweet 1 (hook):
 Your AI coding tool re-reads your codebase every session.
 
-On my repo that is 8,780 source tokens before the first useful token of work.
+On my repo that is 8,818 source tokens before the first useful token of work.
 
-contextly turns it into a 312-token brief. 96.4% less context, measured on
+contextly turns it into a 312-token brief. 96.5% less context, measured on
 2026-12-07.
 
 🧵
@@ -43,9 +43,9 @@ contextly generate
 ```
 
 Measured on the contextly repo, 2026-12-07:
-- Source tokens: 8,780
+- Source tokens: 8,818
 - Context file tokens: 312
-- Reduction: 96.4%
+- Reduction: 96.5%
 
 `contextly cost` repeats the math with current provider prices.
 
@@ -60,7 +60,7 @@ Plus `contextly check --strict` for CI and a Claude Code SessionStart hook that
 reports drift before the first prompt.
 
 ## Tweet 6 (CTA):
-Open source. MIT. 67 tests passing. Install with `pip install contextly-cli`.
+Open source. MIT. 69 tests passing. Install with `pip install contextly-cli`.
 
 https://github.com/sanyamk23/contextly
 

@@ -160,8 +160,14 @@ def _parse_requirements(root: Path, req_files: list) -> Optional[DepsResult]:
                 line = line.strip()
                 if not line or line.startswith("#") or line.startswith("-"):
                     continue
-                name = re.split(r"[><=!~\[]", line)[0].strip()
-                version = line[len(name):].strip() if len(line) > len(name) else "*"
+                # Same rule as the pyproject path: extras belong to the name,
+                # so uvicorn[standard]>=0.20.0 does not become a version that
+                # starts with a bracket.
+                match = re.match(r"[A-Za-z0-9_.-]+(?:\[[^\]]*\])?", line)
+                if not match:
+                    continue
+                name = match.group(0)
+                version = line[len(name):].strip() or "*"
                 result.dependencies.append(
                     DependencyInfo(name, version, is_dev=is_dev, source="pypi")
                 )
