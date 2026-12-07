@@ -20,7 +20,7 @@ from contextly.analyzer.deps import analyze_dependencies
 from contextly.analyzer.patterns import detect_conventions
 from contextly.analyzer.scanner import scan_codebase
 from contextly.cost.estimator import estimate_cost_per_session, estimate_tokens
-from contextly.drift import check_context_file, find_context_files
+from contextly.drift import DriftIssue, check_context_file, find_context_files
 from contextly.generator.context import OUTPUT_MAP, ContextBuilder, generate_context
 
 console = Console()
@@ -266,6 +266,61 @@ def cost(directory: Optional[Path], team: bool) -> None:
         )
 
 
+def _regenerated_documents(root: Path) -> dict[Path, str]:
+    """Rebuild every context format in memory, keyed by output path."""
+    scan = scan_codebase(root)
+    analysis = analyze_codebase(scan.source_files)
+    deps = analyze_dependencies(root)
+    conventions = detect_conventions(scan)
+    builder = ContextBuilder(scan, analysis, deps, conventions)
+    return {root / filename: builder.build(fmt) for fmt, filename in OUTPUT_MAP.items()}
+
+
+def _verify_stale(
+    root: Path,
+    results: list[tuple[Path, list[DriftIssue]]],
+) -> list[tuple[Path, list[DriftIssue]]]:
+    """Confirm time-based staleness by rebuilding and comparing bytes.
+
+    The commit-time check flags any context file older than the newest source
+    commit, even when that commit did not change the generated output, such as
+    a CI config edit. A file that a fresh generation reproduces exactly is not
+    stale, and one that differs is reported by content instead of by clock.
+    """
+    if not any(issue.kind == "stale" for _, issues in results for issue in issues):
+        return results
+
+    regenerated = _regenerated_documents(root)
+    verified: list[tuple[Path, list[DriftIssue]]] = []
+
+    for path, issues in results:
+        expected = regenerated.get(path)
+        if expected is None or not any(issue.kind == "stale" for issue in issues):
+            verified.append((path, issues))
+            continue
+
+        try:
+            current = path.read_text(errors="ignore")
+        except OSError:
+            current = None
+
+        if current == expected:
+            verified.append((path, [i for i in issues if i.kind != "stale"]))
+            continue
+
+        verified.append((
+            path,
+            [
+                DriftIssue("stale", f"{path.name} differs from a fresh generation")
+                if issue.kind == "stale"
+                else issue
+                for issue in issues
+            ],
+        ))
+
+    return verified
+
+
 @main.command()
 @click.option(
     "-d", "--directory",
@@ -288,10 +343,12 @@ def check(directory: Optional[Path], strict: bool) -> None:
             raise SystemExit(1)
         return
 
+    results = [(path, check_context_file(root, path)) for path in files]
+    results = _verify_stale(root, results)
+
     failed = False
-    for path in files:
+    for path, issues in results:
         console.print(f"[green]Found[/] {path.relative_to(root)}")
-        issues = check_context_file(root, path)
 
         if not issues:
             console.print("  [green]Fresh[/]")

@@ -5,8 +5,8 @@
 <br/>
 
 > **Every AI coding session starts by re-reading your entire codebase.**
-> contextly replaces that with a compact brief: 312 tokens instead of 8,464
-> on this repo, a measured 96.3% reduction.
+> contextly replaces that with a compact brief: 312 tokens instead of 8,754
+> on this repo, a measured 96.4% reduction.
 
 > **Pre-release.** Not on PyPI or npm yet. The `contextly` name on both
 > registries belongs to unrelated projects, so install from source with the
@@ -38,10 +38,10 @@
 Every session starts from the source tree. The agent reads files to learn the
 layout, conventions, and entry points again.
 
-On this repository that is **8,464 source tokens** across 17 source files,
+On this repository that is **8,754 source tokens** across 17 source files,
 counted with the estimator in `contextly/cost/estimator.py`.
 
-44 files, 2,234 source lines, read again before the first useful token of work.
+44 files, 2,291 source lines, read again before the first useful token of work.
 
 </td>
 <td width="50%" valign="top">
@@ -63,7 +63,7 @@ $ contextly check
 The agent reads a **312-token** brief with the same structure, conventions, and
 entry points.
 
-**96.3% fewer context tokens**, measured on 2026-12-07.
+**96.4% fewer context tokens**, measured on 2026-12-07.
 
 </td>
 </tr>
@@ -87,7 +87,7 @@ a smaller baseline. Run `contextly cost` on your own project for its numbers.
 
 <br/>
 
-Measured on this repository on 2026-12-07: 8,464 source tokens against a
+Measured on this repository on 2026-12-07: 8,754 source tokens against a
 312-token generated brief. Costs use the published input prices in
 `contextly/cost/estimator.py` (USD per 1M tokens, early 2026). Output tokens,
 prompt caching, and subscription pricing are not included.
@@ -102,44 +102,44 @@ prompt caching, and subscription pricing are not included.
 </tr>
 <tr>
 <td><strong>Claude Opus 4</strong></td>
-<td>$0.1270</td>
+<td>$0.1313</td>
 <td>$0.0047</td>
-<td style="color:#22c55e;font-weight:bold">96.3%</td>
-<td style="color:#22c55e;font-weight:bold">$1.22</td>
+<td style="color:#22c55e;font-weight:bold">96.4%</td>
+<td style="color:#22c55e;font-weight:bold">$1.27</td>
 </tr>
 <tr>
 <td><strong>Claude Sonnet 4</strong></td>
-<td>$0.0254</td>
+<td>$0.0263</td>
 <td>$0.0009</td>
-<td style="color:#22c55e;font-weight:bold">96.3%</td>
-<td style="color:#22c55e;font-weight:bold">$0.24</td>
+<td style="color:#22c55e;font-weight:bold">96.4%</td>
+<td style="color:#22c55e;font-weight:bold">$0.25</td>
 </tr>
 <tr>
 <td><strong>GPT-4o</strong></td>
-<td>$0.0212</td>
+<td>$0.0219</td>
 <td>$0.0008</td>
-<td style="color:#22c55e;font-weight:bold">96.3%</td>
-<td style="color:#22c55e;font-weight:bold">$0.20</td>
+<td style="color:#22c55e;font-weight:bold">96.4%</td>
+<td style="color:#22c55e;font-weight:bold">$0.21</td>
 </tr>
 <tr>
 <td><strong>GPT-4.1</strong></td>
-<td>$0.0169</td>
+<td>$0.0175</td>
 <td>$0.0006</td>
-<td style="color:#22c55e;font-weight:bold">96.3%</td>
-<td style="color:#22c55e;font-weight:bold">$0.16</td>
+<td style="color:#22c55e;font-weight:bold">96.4%</td>
+<td style="color:#22c55e;font-weight:bold">$0.17</td>
 </tr>
 <tr>
 <td><strong>Gemini 2.5 Pro</strong></td>
-<td>$0.0106</td>
+<td>$0.0109</td>
 <td>$0.0004</td>
-<td style="color:#22c55e;font-weight:bold">96.3%</td>
-<td style="color:#22c55e;font-weight:bold">$0.10</td>
+<td style="color:#22c55e;font-weight:bold">96.4%</td>
+<td style="color:#22c55e;font-weight:bold">$0.11</td>
 </tr>
 <tr>
 <td><strong>Claude Haiku 3.5</strong></td>
-<td>$0.0068</td>
+<td>$0.0070</td>
 <td>$0.0002</td>
-<td style="color:#22c55e;font-weight:bold">96.3%</td>
+<td style="color:#22c55e;font-weight:bold">96.4%</td>
 <td style="color:#22c55e;font-weight:bold">$0.07</td>
 </tr>
 </table>
@@ -152,10 +152,10 @@ Claude Sonnet 4 input pricing, 20 sessions per day, 30 days.
 
 | Team Size | Sessions/Month | Monthly Cost (Before) | Monthly Cost (After) | **You Save** |
 |---|---|---|---|---|
-| 1 dev | 600 | $15.24 | $0.56 | **$14.67/mo** |
-| 5 devs | 3,000 | $76.18 | $2.81 | **$73.37/mo** |
-| 10 devs | 6,000 | $152.35 | $5.62 | **$146.74/mo** |
-| 20 devs | 12,000 | $304.70 | $11.23 | **$293.47/mo** |
+| 1 dev | 600 | $15.76 | $0.56 | **$15.20/mo** |
+| 5 devs | 3,000 | $78.79 | $2.81 | **$75.98/mo** |
+| 10 devs | 6,000 | $157.57 | $5.62 | **$151.96/mo** |
+| 20 devs | 12,000 | $315.14 | $11.23 | **$303.91/mo** |
 
 ---
 

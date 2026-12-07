@@ -1,11 +1,43 @@
 """Tests for the CLI."""
 
+from __future__ import annotations
+
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
 
 from contextly.cli import main
+
+
+def git(root: Path, *args: str, date: str | None = None) -> None:
+    env = os.environ.copy()
+    if date:
+        env["GIT_AUTHOR_DATE"] = date
+        env["GIT_COMMITTER_DATE"] = date
+
+    subprocess.run(
+        ["git", *args],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+
+
+@pytest.fixture
+def git_repo(tmp_path: Path) -> Path:
+    """A git repo with one committed source file."""
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "config", "user.email", "test@example.com")
+    git(tmp_path, "config", "user.name", "Test")
+    (tmp_path / "app.py").write_text("print('hi')\n")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-q", "-m", "init", date="2026-01-01T00:00:00")
+    return tmp_path
 
 
 @pytest.fixture
@@ -143,3 +175,41 @@ def test_cli_check_strict_fails_on_broken_entry_point(runner: CliRunner, sample_
     result = runner.invoke(main, ["check", "--strict", "-d", str(sample_project)])
     assert result.exit_code == 1
     assert "missing-entry-point" in result.output
+
+
+def test_cli_check_strict_passes_when_regeneration_matches(
+    runner: CliRunner,
+    git_repo: Path,
+) -> None:
+    """A commit that does not change the generated output is not drift."""
+    assert runner.invoke(main, ["generate", "-d", str(git_repo)]).exit_code == 0
+    git(git_repo, "add", ".")
+    git(git_repo, "commit", "-q", "-m", "context", date="2026-01-02T00:00:00")
+
+    (git_repo / "app.py").write_text("print('hello')\n")
+    git(git_repo, "add", ".")
+    git(git_repo, "commit", "-q", "-m", "message only", date="2026-01-03T00:00:00")
+
+    result = runner.invoke(main, ["check", "--strict", "-d", str(git_repo)])
+
+    assert result.exit_code == 0
+    assert "Fresh" in result.output
+
+
+def test_cli_check_strict_reports_content_drift(
+    runner: CliRunner,
+    git_repo: Path,
+) -> None:
+    """A source change that alters the generated output fails the check."""
+    assert runner.invoke(main, ["generate", "-d", str(git_repo)]).exit_code == 0
+    git(git_repo, "add", ".")
+    git(git_repo, "commit", "-q", "-m", "context", date="2026-01-02T00:00:00")
+
+    (git_repo / "extra.py").write_text("def helper():\n    return 1\n")
+    git(git_repo, "add", ".")
+    git(git_repo, "commit", "-q", "-m", "add module", date="2026-01-03T00:00:00")
+
+    result = runner.invoke(main, ["check", "--strict", "-d", str(git_repo)])
+
+    assert result.exit_code == 1
+    assert "differs from a fresh generation" in result.output

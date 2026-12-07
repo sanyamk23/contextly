@@ -10,7 +10,7 @@ I built contextly: a compact context file instead of re-reading the whole repo e
 
 **The problem:** every Claude Code, Cursor, or Copilot session starts by reading
 source files to learn the same layout, conventions, and entry points. On my
-repository that is 8,464 source tokens across 17 source files, counted by the
+repository that is 8,754 source tokens across 17 source files, counted by the
 tool's own estimator.
 
 **What contextly does:**
@@ -21,9 +21,9 @@ tool's own estimator.
 4. Writes a compact context document, 312 tokens on this repo
 
 **Measured on the contextly repo, 2026-12-07:**
-- Source tokens: 8,464
+- Source tokens: 8,754
 - Context file tokens: 312
-- Reduction: 96.3%
+- Reduction: 96.4%
 
 **Supported tools:**
 - `contextly generate` writes CLAUDE.md

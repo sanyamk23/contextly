@@ -60,7 +60,7 @@
     <text x="176" y="322" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#e2e8f0" font-weight="bold">312</text>
 
     <!-- Right side: big number -->
-    <text x="500" y="290" text-anchor="middle" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="url(#accent)">96.3%</text>
+    <text x="500" y="290" text-anchor="middle" font-family="system-ui, sans-serif" font-size="48" font-weight="bold" fill="url(#accent)">96.4%</text>
     <text x="500" y="314" text-anchor="middle" font-family="SF Mono, Menlo, monospace" font-size="13" fill="#94a3b8">fewer tokens</text>
 
     <!-- Divider line -->
@@ -68,14 +68,14 @@
 
     <!-- Source tokens -->
     <text x="380" y="262" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#94a3b8">Source tokens</text>
-    <text x="500" y="262" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#f87171">8,464</text>
+    <text x="500" y="262" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#f87171">8,754</text>
 
     <text x="380" y="282" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#94a3b8">Tokens saved</text>
-    <text x="500" y="282" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#34d399">8,152</text>
+    <text x="500" y="282" font-family="SF Mono, Menlo, monospace" font-size="12" fill="#34d399">8,442</text>
 
     <!-- Bottom CTA -->
     <text x="24" y="410" font-family="SF Mono, Menlo, monospace" font-size="14" fill="#22d3ee">$</text>
     <text x="42" y="410" font-family="SF Mono, Menlo, monospace" font-size="14" fill="#e2e8f0">contextly cost</text>
-    <text x="198" y="410" font-family="SF Mono, Menlo, monospace" font-size="13" fill="#34d399">→ saves $147/mo for a 10-person team on Claude Sonnet 4</text>
+    <text x="198" y="410" font-family="SF Mono, Menlo, monospace" font-size="13" fill="#34d399">→ saves $152/mo for a 10-person team on Claude Sonnet 4</text>
   </g>
 </svg>
