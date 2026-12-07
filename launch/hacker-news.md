@@ -1,33 +1,44 @@
-# Hacker News — Show HN Post
+# Hacker News, Show HN Post
+
+Draft. Re-check the benchmark and test count immediately before posting, and
+update the install line after `contextly-cli` is on PyPI.
 
 ## Title (copy this):
-Show HN: contextly – Your AI tools are reading your entire codebase every session. Stop that.
+Show HN: contextly, a compact context file for AI coding sessions
 
 ## Body (copy this):
 
 Hey HN,
 
-I noticed something annoying: every time I start a Claude Code / Cursor / Copilot session, the AI wastes thousands of tokens reading my entire codebase to understand what it does. That's real money every session — $0.02-0.30 per session just on context loading. For a team of 10 devs, that adds up to hundreds per month in pure waste.
+Every Claude Code or Cursor session starts by reading source files to learn the
+same project layout. On my repository that is 8,464 source tokens before the
+first useful token of work.
 
-I built contextly [0] to fix this. It scans your repo once and generates a compact context document (~300 tokens) that tells the AI everything it needs — architecture, entry points, conventions, dependencies, patterns, gotchas.
+contextly scans the repo once and writes a compact context document. On the same
+repo it is 312 tokens, a 96.3% reduction measured with the tool's estimator on
+2026-12-07, not a marketing number.
 
 ```bash
-pip install contextly
+pip install git+https://github.com/sanyamk23/contextly.git
 cd your-project
 contextly generate
 ```
 
-The generated file (CLAUDE.md, .cursorrules, etc.) goes in your repo and is automatically used by the AI tool.
+The output goes into CLAUDE.md, .cursorrules, .github/copilot-instructions.md,
+or CONTEXT.md depending on the flag.
 
 Key features:
-- AST-level code analysis (Python, JS, TS, Go, Rust...)
-- Detects naming conventions, test frameworks, patterns
-- Tool-specific output for Claude Code, Cursor, Copilot
-- `contextly cost` shows exact $ savings per provider
-- CI integration via `contextly check`
 
-Tested on itself: 342 context tokens vs 24,100 source tokens = 98.6% reduction.
+- AST parsing for Python, regex extraction for JS/TS, Go, and Rust
+- Convention, dependency, pattern, and test detection
+- `contextly check --strict` for CI drift checks
+- `contextly hook install` for a Claude Code SessionStart hook
+- MIT license, 65 tests passing
 
-Curious what HN thinks — especially about what else could reduce AI coding costs.
+The project is pre-release. It is not published under the name `contextly`
+because that name belongs to another project, so the install is from source.
+
+I would like feedback on where the analysis is wrong or shallow, especially on
+non-Python repositories.
 
 [0] https://github.com/sanyamk23/contextly

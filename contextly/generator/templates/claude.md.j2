@@ -5,6 +5,7 @@
 ## Tech Stack
 {% for lang, count in languages.items() %}- **{{ lang }}** ({{ count }} files){% endfor %}
 
+
 ## Architecture
 {{ architecture_overview }}
 
@@ -18,7 +19,8 @@
 ```
 
 ## Dependencies
-{% if deps_manager %}**{{ deps_manager }}** — {{ total_deps }} dependencies{% if dev_deps_count %} ({{ dev_deps_count }} dev){% endif %}{% endif %}
+{% if deps_manager %}**{{ deps_manager }}**: {{ total_deps }} dependencies{% if dev_deps_count %} ({{ dev_deps_count }} optional){% endif %}{% endif %}
+
 
 ### Core Dependencies
 {% for dep in core_deps %}- `{{ dep.name }}` {{ dep.version }}
@@ -48,5 +50,5 @@
 
 ## Testing
 {% if test_framework %}Framework: **{{ test_framework }}**{% endif %}
-Test files: {{ test_count }} files
+Test files: {{ test_count }} file{{ "" if test_count == 1 else "s" }}
 {% if test_location %}Location: `{{ test_location }}`{% endif %}

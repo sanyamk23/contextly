@@ -1,67 +1,68 @@
 # Twitter/X Launch Thread
 
+Draft. Re-check the benchmark and test count immediately before posting, and
+update the install line after `contextly-cli` is on PyPI.
+
 ## Tweet 1 (hook):
-Your AI coding tool is reading your ENTIRE codebase every session.
+Your AI coding tool re-reads your codebase every session.
 
-That's 5,000-25,000 tokens of pure waste — every. single. time.
+On my repo that is 8,464 source tokens before the first useful token of work.
 
-I built contextly to fix this:
-`pip install contextly`
-
-One scan. One file. 98% fewer tokens. Same quality.
+contextly turns it into a 312-token brief. 96.3% less context, measured on
+2026-12-07.
 
 🧵
 
 ## Tweet 2 (problem):
-Here's what happens every time you start a Claude Code session:
+Every Claude Code or Cursor session starts the same way:
 
-1. AI reads your config files
-2. AI reads your main modules
-3. AI reads your tests
-4. AI reads your dependencies
-5. AI finally understands your project
-6. You ask your question
+1. Read the config files
+2. Read the main modules
+3. Read the tests
+4. Read the dependency files
+5. Guess the conventions
+6. Finally answer your question
 
-Steps 1-5: $0.03-0.30 of tokens doing nothing useful.
+Steps 1 to 5 repeat every session.
 
 ## Tweet 3 (solution):
-contextly analyzes your codebase ONCE and generates a ~300 token context file:
+contextly analyzes the repo once and writes a compact context file:
 
-• Architecture overview
-• Entry points
-• Code conventions (naming, style)
-• Dependencies with versions
-• Design patterns (FastAPI, Express, etc.)
-• Common gotchas
+- Architecture and entry points
+- Naming, indentation, quote style
+- Dependencies with versions
+- Detected frameworks and patterns
+- Missing tests and other gotchas
 
-The file goes in your repo. Every AI session starts instantly.
+The file lives in the repo. Every session starts from it.
 
 ## Tweet 4 (demo):
 ```bash
-pip install contextly
+pip install git+https://github.com/sanyamk23/contextly.git
 cd your-project
 contextly generate
 ```
 
-Output on a real project:
-- Context tokens: 342
-- Source tokens it replaces: 24,100
-- Reduction: 98.6%
+Measured on the contextly repo, 2026-12-07:
+- Source tokens: 8,464
+- Context file tokens: 312
+- Reduction: 96.3%
 
-Run `contextly cost` to see exact $ savings per provider.
+`contextly cost` repeats the math with current provider prices.
 
 ## Tweet 5 (multi-tool):
-Works with everything:
-• Claude Code → CLAUDE.md
-• Cursor → .cursorrules
-• GitHub Copilot → .github/copilot-instructions.md
-• Any AI tool → CONTEXT.md
+Output formats:
+- Claude Code: CLAUDE.md
+- Cursor: .cursorrules
+- GitHub Copilot: .github/copilot-instructions.md
+- Any tool: CONTEXT.md
 
-Also detects: naming conventions, test frameworks, dependencies, patterns, gotchas.
+Plus `contextly check --strict` for CI and a Claude Code SessionStart hook that
+reports drift before the first prompt.
 
 ## Tweet 6 (CTA):
-Open source. MIT licensed. 30/30 tests passing.
+Open source. MIT. 65 tests passing. Pre-release, install from source.
 
-⭐ https://github.com/sanyamk23/contextly
+https://github.com/sanyamk23/contextly
 
-What other AI coding cost problems should I tackle next?
+What should the brief include that it does not?

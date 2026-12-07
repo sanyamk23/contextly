@@ -202,7 +202,8 @@ class ContextBuilder:
 
         if test_count:
             ratio = source_count / max(test_count, 1)
-            parts.append(f"Has {test_count} test files ({ratio:.0f}:1 source-to-test ratio).")
+            noun = "test file" if test_count == 1 else "test files"
+            parts.append(f"Has {test_count} {noun} ({ratio:.0f}:1 source-to-test ratio).")
 
         return " ".join(parts) if parts else "General purpose project."
 
@@ -229,7 +230,7 @@ class ContextBuilder:
 
         # No tests
         if not self.scan.test_files and len(self.scan.source_files) > 5:
-            gotchas.append("No test files detected — be extra careful with changes")
+            gotchas.append("No test files detected. Be extra careful with changes")
 
         # Very large files
         large_files = [f for f in self.scan.source_files if f.size > 50_000]
@@ -250,7 +251,7 @@ class ContextBuilder:
         # Config-heavy
         config_ratio = len(self.scan.config_files) / max(len(self.scan.source_files), 1)
         if config_ratio > 0.3:
-            gotchas.append("Heavy configuration — check config files before changes")
+            gotchas.append("Heavy configuration. Check config files before changes")
 
         return gotchas
 

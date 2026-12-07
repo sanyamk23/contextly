@@ -3,6 +3,7 @@ You are working on {{ project_name }}: {{ project_description }}
 Tech Stack:
 {% for lang, count in languages.items() %}- {{ lang }} ({{ count }} files){% endfor %}
 
+
 Architecture: {{ architecture_overview }}
 
 Key entry points: {% for ep in entry_points %}{{ ep }}{% if not loop.last %}, {% endif %}{% endfor %}

@@ -1,19 +1,20 @@
-# contextly
+# contextly-cli
 
-Generate optimized AI context for your codebase. Save 60-80% on AI coding costs.
+Generate compact context files for AI coding agents.
 
 ## Tech Stack
 - **Python** (20 files)
+
 ## Architecture
-Built with pip. Small codebase (15 source files). Has 5 test files (3:1 source-to-test ratio).
+Built with pip. Medium codebase (17 source files). Has 9 test files (2:1 source-to-test ratio).
 
 ## Entry Points
 - `contextly/cli.py`
 
 ## Conventions
-- Naming: PascalCase
+- Naming: snake_case
 - Indentation: 4 spaces
 - Quotes: double
-- Testing: jest-style
+- Testing: pytest
 ## Patterns
 - General purpose project

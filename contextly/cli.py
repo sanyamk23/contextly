@@ -1,8 +1,9 @@
-"""contextly CLI — generate optimized AI context for your codebase."""
+"""contextly CLI: generate optimized AI context for your codebase."""
 
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Optional
@@ -13,12 +14,13 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from contextly import __version__
+from contextly import __version__, hooks as hooks_utils
 from contextly.analyzer.ast_analyzer import analyze_codebase
 from contextly.analyzer.deps import analyze_dependencies
 from contextly.analyzer.patterns import detect_conventions
 from contextly.analyzer.scanner import scan_codebase
 from contextly.cost.estimator import estimate_cost_per_session, estimate_tokens
+from contextly.drift import check_context_file, find_context_files
 from contextly.generator.context import OUTPUT_MAP, ContextBuilder, generate_context
 
 console = Console()
@@ -77,9 +79,9 @@ def generate(
     dramatically reduces token usage in AI coding sessions.
     """
     root = directory or Path.cwd()
-    output_path = Path(output) if output else Path(OUTPUT_MAP[fmt])
+    output_path = Path(output) if output else root / OUTPUT_MAP[fmt]
 
-    console.print(f"\n[bold cyan]contextly[/] — analyzing [bold]{root}[/]\n")
+    console.print(f"\n[bold cyan]contextly[/]: analyzing [bold]{root}[/]\n")
 
     # Step 1: Scan
     with console.status("[bold green]Scanning codebase..."):
@@ -105,12 +107,13 @@ def generate(
 
     # Step 5: Generate
     document, stats = generate_context(scan, analysis, deps, conventions, fmt)
+    stats["output_file"] = output_path.name
 
     # Write output
     if update and output_path.exists():
         # Merge strategy: replace sections between headers
         existing = output_path.read_text(errors="ignore")
-        # For now, just overwrite — section-based merging is v2
+        # For now, just overwrite. Section-based merging is v2
         output_path.write_text(document)
         console.print(f"\n  [green]Updated[/] {output_path}")
     else:
@@ -269,28 +272,129 @@ def cost(directory: Optional[Path], team: bool) -> None:
     type=click.Path(exists=True, file_okay=False, path_type=Path),
     default=None,
 )
-def check(directory: Optional[Path]) -> None:
-    """Check if context file is up-to-date (for CI)."""
+@click.option(
+    "--strict",
+    is_flag=True,
+    help="Exit with status 1 when a context file is stale or broken.",
+)
+def check(directory: Optional[Path], strict: bool) -> None:
+    """Check if context files are up-to-date (for CI)."""
     root = directory or Path.cwd()
+    files = find_context_files(root)
 
-    # Check if any context file exists
-    for fmt, filename in OUTPUT_MAP.items():
-        path = root / filename
-        if path.is_file():
-            console.print(f"[green]Found[/] {filename}")
+    if not files:
+        console.print("[yellow]No context file found.[/] Run `contextly generate` first.")
+        if strict:
+            raise SystemExit(1)
+        return
 
-            # Basic freshness check: is it older than 7 days?
-            import os
-            mtime = os.path.getmtime(path)
-            import time
-            age_days = (time.time() - mtime) / 86400
+    failed = False
+    for path in files:
+        console.print(f"[green]Found[/] {path.relative_to(root)}")
+        issues = check_context_file(root, path)
 
-            if age_days > 7:
-                console.print(f"  [yellow]Warning:[/] {filename} is {age_days:.0f} days old. Consider running `contextly generate --update`")
-            else:
-                console.print(f"  [green]Fresh[/] ({age_days:.1f} days old)")
+        if not issues:
+            console.print("  [green]Fresh[/]")
+            continue
 
-    console.print("\n[dim]Tip: Add `contextly check` to your CI pipeline[/]")
+        failed = True
+        for issue in issues:
+            console.print(f"  [yellow]{issue.kind}:[/] {issue.detail}")
+
+    if strict and failed:
+        console.print("\n[red]Context drift detected.[/] Run `contextly generate` to refresh.")
+        raise SystemExit(1)
+
+    console.print("\n[dim]Tip: Add `contextly check --strict` to your CI pipeline[/]")
+
+
+@main.group()
+def hook() -> None:
+    """Manage the Claude Code SessionStart hook."""
+
+
+@hook.command("install")
+@click.option(
+    "-d", "--directory",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+)
+def hook_install(directory: Optional[Path]) -> None:
+    """Install a SessionStart hook into .claude/settings.json."""
+    root = directory or Path.cwd()
+    path = hooks_utils.settings_path(root)
+
+    try:
+        settings = hooks_utils.load_settings(path)
+        changed = hooks_utils.install_hook(settings)
+        if changed:
+            hooks_utils.write_settings(path, settings)
+    except (ValueError, OSError) as exc:
+        console.print(f"[red]Cannot update[/] {path}: {exc}")
+        raise SystemExit(1)
+
+    if not changed:
+        console.print(f"[green]Already installed[/] in {path}")
+        return
+
+    console.print(f"[green]Installed[/] SessionStart hook in {path}")
+    console.print("[dim]Run /hooks in Claude Code to confirm it is loaded.[/]")
+
+
+@hook.command("uninstall")
+@click.option(
+    "-d", "--directory",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+)
+def hook_uninstall(directory: Optional[Path]) -> None:
+    """Remove the SessionStart hook from .claude/settings.json."""
+    root = directory or Path.cwd()
+    path = hooks_utils.settings_path(root)
+
+    try:
+        settings = hooks_utils.load_settings(path)
+        changed = hooks_utils.uninstall_hook(settings)
+        if changed:
+            hooks_utils.write_settings(path, settings)
+    except (ValueError, OSError) as exc:
+        console.print(f"[red]Cannot update[/] {path}: {exc}")
+        raise SystemExit(1)
+
+    if not changed:
+        console.print(f"[yellow]Not installed[/] in {path}")
+        return
+
+    console.print(f"[green]Removed[/] SessionStart hook from {path}")
+
+
+@hook.command("run")
+@click.option(
+    "-d", "--directory",
+    type=click.Path(exists=True, file_okay=False, path_type=Path),
+    default=None,
+)
+def hook_run(directory: Optional[Path]) -> None:
+    """Report drift to Claude Code. Called by the SessionStart hook."""
+    root = directory or Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path.cwd())
+    files = find_context_files(root)
+
+    if not files:
+        click.echo("contextly: no context file found. Run `contextly generate`.")
+        return
+
+    drift = [
+        (path, issue)
+        for path in files
+        for issue in check_context_file(root, path)
+    ]
+    if not drift:
+        return
+
+    click.echo("contextly: context drift detected.")
+    for path, issue in drift[:5]:
+        click.echo(f"- {path.name}: {issue}")
+    click.echo("Run `contextly generate` to refresh.")
 
 
 def _print_stats(stats: dict) -> None:

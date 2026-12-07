@@ -1,8 +1,9 @@
-You are working on contextly: Generate optimized AI context for your codebase. Save 60-80% on AI coding costs.
+You are working on contextly-cli: Generate compact context files for AI coding agents.
 
 Tech Stack:
 - Python (20 files)
-Architecture: Built with pip. Small codebase (15 source files). Has 5 test files (3:1 source-to-test ratio).
+
+Architecture: Built with pip. Medium codebase (17 source files). Has 9 test files (2:1 source-to-test ratio).
 
 Key entry points: contextly/cli.py
 Project Structure:
@@ -10,6 +11,7 @@ Project Structure:
 ├── .github
 │   ├── copilot-instructions.md
 │   └── workflows
+│       ├── tests.yml
 │       └── update-context.yml
 ├── .gitignore
 ├── CONTRIBUTING.md
@@ -27,6 +29,7 @@ Project Structure:
 │   ├── cost
 │   │   ├── __init__.py
 │   │   └── estimator.py
+│   ├── drift.py
 │   ├── generator
 │   │   ├── __init__.py
 │   │   ├── context.py
@@ -36,21 +39,19 @@ Project Structure:
 │   │   │   ├── cursor.j2
 │   │   │   └── generic.j2
 │   │   └── token_counter.py
+│   ├── hooks.py
 │   └── utils
 │       ├── __init__.py
 │       ├── git.py
 │       └── ignore.py
 ├── examples
-│   └── sample_output.md
-├── launch
-│   ├── devto.md
-  ... and 10 more
+  ... and 17 more
 
-Dependencies (pip): click, jinja2, rich, pathspec
+Dependencies (pip): click, jinja2, rich, pathspec, tomli
 Conventions:
-- Naming: PascalCase
+- Naming: snake_case
 - Indentation: 4 spaces
 - Quotes: double
-- Uses type hints- Testing: jest-style
+- Uses type hints- Testing: pytest
 Patterns: General purpose project
 

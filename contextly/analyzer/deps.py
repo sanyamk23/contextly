@@ -8,6 +8,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.9 and 3.10
+    import tomli as tomllib
+
 
 @dataclass
 class DependencyInfo:
@@ -71,51 +76,73 @@ def _detect_npm(root: Path) -> Optional[DepsResult]:
 
 def _detect_pip(root: Path) -> Optional[DepsResult]:
     """Analyze pyproject.toml, requirements.txt, or setup.cfg."""
-    # Try pyproject.toml first
+    result = None
+
     pyproject = root / "pyproject.toml"
     if pyproject.is_file():
-        return _parse_pyproject(pyproject)
+        result = _parse_pyproject(pyproject)
+        if result is not None and result.dependencies:
+            return result
 
-    # Try requirements.txt
     req_files = list(root.glob("requirements*.txt"))
     if req_files:
         return _parse_requirements(root, req_files)
 
-    return None
+    return result
+
+
+def _add_pip_dependency(
+    result: DepsResult,
+    spec: str,
+    is_dev: bool = False,
+) -> None:
+    """Record one PEP 508 requirement string."""
+    spec = spec.strip()
+    match = re.match(r"[A-Za-z0-9_.-]+", spec)
+    if not match:
+        return
+
+    name = match.group(0)
+    version = spec[len(name):].strip() or "*"
+    dep = DependencyInfo(name, version, is_dev=is_dev, source="pypi")
+    if is_dev:
+        result.dev_dependencies.append(dep)
+    else:
+        result.dependencies.append(dep)
 
 
 def _parse_pyproject(path: Path) -> Optional[DepsResult]:
-    """Parse dependencies from pyproject.toml (basic parser, no tomllib)."""
-    content = path.read_text()
+    """Parse PEP 621 dependency metadata from pyproject.toml."""
+    try:
+        data = tomllib.loads(path.read_text())
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+
     result = DepsResult(manager="pip")
 
-    # Basic TOML parsing for [project.dependencies]
-    in_deps = False
-    for line in content.splitlines():
-        stripped = line.strip()
+    project = data.get("project")
+    if not isinstance(project, dict):
+        return result
 
-        if stripped == "[project]":
-            continue
-        if stripped.startswith("[project.optional-dependencies]"):
-            in_deps = False
-            continue
-        if stripped == "dependencies = [":
-            in_deps = True
-            continue
-        if stripped.startswith("["):
-            in_deps = False
-            continue
+    dependencies = project.get("dependencies")
+    if isinstance(dependencies, list):
+        for spec in dependencies:
+            if isinstance(spec, str):
+                _add_pip_dependency(result, spec)
 
-        if in_deps and stripped.startswith('"'):
-            dep_str = stripped.strip('",')
-            name = re.split(r"[><=!~]", dep_str)[0].strip()
-            version = dep_str[len(name):].strip() if len(dep_str) > len(name) else "*"
-            result.dependencies.append(DependencyInfo(name, version, source="pypi"))
+    extras = project.get("optional-dependencies")
+    if isinstance(extras, dict):
+        for group in extras.values():
+            if isinstance(group, list):
+                for spec in group:
+                    if isinstance(spec, str):
+                        _add_pip_dependency(result, spec, is_dev=True)
 
-    # Check for requires-python
-    py_match = re.search(r'requires-python\s*=\s*"[^"]*?(>=?[\d.]+)', content)
-    if py_match:
-        result.python_version = py_match.group(1)
+    requires = project.get("requires-python")
+    if isinstance(requires, str):
+        match = re.search(r">=?\s*([\d.]+)", requires)
+        if match:
+            result.python_version = match.group(1)
 
     return result
 

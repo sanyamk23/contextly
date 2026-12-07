@@ -88,7 +88,7 @@ def detect_conventions(scan: ScanResult) -> Conventions:
     conv.uses_decorators = bool(re.search(r"^@\w+", joined, re.MULTILINE))
 
     # Testing style
-    if "describe(" in joined or "it(" in joined:
+    if re.search(r"\b(describe|it)\s*\(", joined):
         conv.testing_style = "jest-style"
     elif "def test_" in joined:
         conv.testing_style = "pytest"

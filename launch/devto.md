@@ -1,126 +1,120 @@
 # Dev.to Article
 
+Draft. Re-check the benchmark and test count immediately before posting, and
+update the install line after `contextly-cli` is on PyPI.
+
 ## Title:
-Your AI Tools Are Reading Your Entire Codebase Every Session. That's Expensive.
+Your AI Tools Re-Read Your Codebase Every Session. Here Is the Measured Cost.
 
 ## Tags:
 python, ai, productivity, open-source
 
 ## Body:
 
-If you use Claude Code, Cursor, or Copilot, you've probably noticed something annoying: every new session starts with the AI spending thousands of tokens reading your entire codebase.
+Every Claude Code, Cursor, or Copilot session starts by loading source files so
+the model can learn the project layout, conventions, and entry points. That work
+repeats every session.
 
-For me, that was ~24,000 tokens of waste — every single session. At Claude Sonnet 4 pricing, that's $0.07 per session just for the AI to "remember" what my project is. Multiply that by 20 sessions a day and a team of 5, and you're looking at $700/month in pure token waste.
-
-I got tired of this, so I built **contextly** — a CLI tool that analyzes your codebase once and generates a compact context document that the AI tool reads instead of re-scanning everything.
+On the contextly repository, the source files total 8,464 tokens by the tool's
+own estimator. The generated context file is 312 tokens. That is a 96.3%
+reduction, measured on 2026-12-07, not estimated from a hypothetical repo.
 
 ### How It Works
 
 ```bash
-pip install contextly
+pip install git+https://github.com/sanyamk23/contextly.git
 cd your-project
 contextly generate
 ```
 
-That's it. It scans your project, analyzes the code, and generates a `CLAUDE.md` (or `.cursorrules` for Cursor, or `.github/copilot-instructions.md` for Copilot).
+It scans the project, analyzes the code, and writes CLAUDE.md, .cursorrules,
+.github/copilot-instructions.md, or CONTEXT.md.
 
 ### What Gets Analyzed
 
-The tool does real analysis, not just file listing:
-
-- **AST-level code parsing** — finds classes, functions, decorators, imports
-- **Convention detection** — naming style, indentation, quote style, type hints
-- **Dependency analysis** — reads pyproject.toml, package.json, Cargo.toml, go.mod, Gemfile
-- **Pattern recognition** — detects frameworks (Flask, FastAPI, Express), architecture patterns (Service/Repository, Middleware)
-- **Entry point detection** — identifies main files, CLI entry points, server files
-- **Gotcha detection** — flags missing tests, large files, multi-language complexity
-
-### The Output
-
-The generated context document includes:
-
-1. Project overview and tech stack
-2. Architecture summary
-3. Entry points
-4. Directory structure
-5. Dependencies with versions
-6. Code conventions
-7. Detected patterns
-8. Important gotchas
-9. Testing information
+- AST parsing for Python: classes, functions, decorators, imports
+- Convention detection: naming, indentation, quote style, type hints
+- Dependency analysis: pyproject.toml, package.json, Cargo.toml, go.mod, Gemfile
+- Pattern detection: Flask, FastAPI, Express, service and repository layouts
+- Entry point detection
+- Gotchas: missing tests, large files, multi-language complexity
 
 ### Results
 
-On a real project:
+Measured on the contextly repo:
 
 | Metric | Value |
 |---|---|
-| Source tokens to read | 24,100 |
-| Context file tokens | 342 |
-| Reduction | 98.6% |
-| Monthly savings (1 dev, 20 sessions) | ~$14 |
-| Monthly savings (10 devs, 20 sessions) | ~$142 |
+| Source tokens | 8,464 |
+| Context file tokens | 312 |
+| Reduction | 96.3% |
+| Files scanned | 44 |
+| Source lines | 2,234 |
 
-For larger projects, the savings are even more dramatic.
+`contextly cost` counts up to the first 30 source files. This repo has 17,
+so the baseline is the full source set. A different repository will produce different numbers. Run
+`contextly cost` to get yours.
 
 ### Cost Breakdown by Provider
 
+Input pricing from `contextly/cost/estimator.py`, USD per 1M tokens, early 2026.
+
 | Provider | Without Context | With Context | Saved |
 |---|---|---|---|
-| Claude Opus 4 | $0.3615 | $0.0051 | 99% |
-| Claude Sonnet 4 | $0.0723 | $0.0010 | 99% |
-| GPT-4o | $0.0603 | $0.0009 | 99% |
-| Gemini 2.5 Pro | $0.0301 | $0.0004 | 99% |
+| Claude Opus 4 | $0.1270 | $0.0047 | 96.3% |
+| Claude Sonnet 4 | $0.0254 | $0.0009 | 96.3% |
+| GPT-4o | $0.0212 | $0.0008 | 96.3% |
+| Gemini 2.5 Pro | $0.0106 | $0.0004 | 96.3% |
 
 ### CI Integration
 
-Add a GitHub Action to auto-update context files on every push:
-
 ```yaml
-# .github/workflows/update-context.yml
-name: Update AI Context
+# .github/workflows/context-check.yml
+name: Context Check
 on:
   push:
     branches: [main]
-permissions:
-  contents: write
 jobs:
-  update:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install contextly
-      - run: contextly generate
-      - run: contextly generate --format cursor
-      - name: Commit if changed
-        run: |
-          git config user.name "github-actions[bot]"
-          git add CLAUDE.md .cursorrules
-          git diff --cached --quiet || git commit -m "chore: update context [skip ci]"
-          git push
+      - run: pip install git+https://github.com/sanyamk23/contextly.git
+      - run: contextly check --strict
 ```
+
+`contextly check --strict` exits 1 when the context file predates the newest
+source commit or a listed entry point no longer exists.
+
+### Claude Code Integration
+
+```bash
+contextly hook install
+```
+
+This writes a SessionStart handler to .claude/settings.json. At session start it
+prints a short drift warning, or nothing when the file is fresh. Remove it with
+`contextly hook uninstall`.
 
 ### What's Next
 
-Roadmap items I'm considering:
-- Incremental context updates (only re-analyze changed files)
-- Language-specific deep analysis (Go, Rust, Java)
-- VS Code extension
-- Monorepo workspace support
-- Team context sharing registry
+- Incremental context updates
+- Deeper Go, Rust, and Java analysis
+- Monorepo support
+- A reproducible benchmark script in the repo
 
 ### Try It Out
 
 ```bash
-pip install contextly
+pip install git+https://github.com/sanyamk23/contextly.git
 cd your-project
 contextly generate
-contextly cost    # see your exact savings
+contextly cost
 ```
 
 GitHub: https://github.com/sanyamk23/contextly
 
-Would love feedback — what other AI coding cost problems should I tackle next?
+What other sources of repeated context should the brief include?

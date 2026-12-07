@@ -70,6 +70,22 @@ def test_cli_generate_claude(runner: CliRunner, sample_project: Path) -> None:
     assert len(content) > 50
 
 
+def test_cli_generate_writes_into_target_directory(runner: CliRunner, sample_project: Path) -> None:
+    result = runner.invoke(main, ["generate", "-d", str(sample_project)])
+    assert result.exit_code == 0
+    assert (sample_project / "CLAUDE.md").exists()
+
+
+def test_cli_generate_reports_custom_output_name(runner: CliRunner, sample_project: Path) -> None:
+    output = sample_project / "custom.md"
+    result = runner.invoke(
+        main,
+        ["generate", "-d", str(sample_project), "-o", str(output)],
+    )
+    assert result.exit_code == 0
+    assert "custom.md" in result.output
+
+
 def test_cli_generate_cursor(runner: CliRunner, sample_project: Path) -> None:
     result = runner.invoke(main, ["generate", "-f", "cursor", "-d", str(sample_project), "-o", str(sample_project / ".cursorrules")])
     assert result.exit_code == 0
@@ -114,3 +130,16 @@ def test_cli_check_with_context_file(runner: CliRunner, sample_project: Path) ->
     result = runner.invoke(main, ["check", "-d", str(sample_project)])
     assert result.exit_code == 0
     assert "Found" in result.output
+
+
+def test_cli_check_strict_fails_without_context(runner: CliRunner, sample_project: Path) -> None:
+    result = runner.invoke(main, ["check", "--strict", "-d", str(sample_project)])
+    assert result.exit_code == 1
+    assert "No context file found" in result.output
+
+
+def test_cli_check_strict_fails_on_broken_entry_point(runner: CliRunner, sample_project: Path) -> None:
+    (sample_project / "CLAUDE.md").write_text("## Key Entry Points\n- `missing.py`\n")
+    result = runner.invoke(main, ["check", "--strict", "-d", str(sample_project)])
+    assert result.exit_code == 1
+    assert "missing-entry-point" in result.output

@@ -1,46 +1,51 @@
-# Reddit — r/programming Post
+# Reddit, r/programming Post
+
+Draft. Re-check the benchmark and test count immediately before posting, and
+update the install line after `contextly-cli` is on PyPI.
 
 ## Title:
-I built contextly: your AI tools are reading your entire codebase every session. That's expensive. Here's a fix.
+I built contextly: a compact context file instead of re-reading the whole repo every session
 
 ## Body:
 
-**The problem:** Every time you start a Claude Code, Cursor, or Copilot session, the AI wastes 5,000-25,000 tokens reading your codebase to understand the architecture, conventions, and patterns. For a solo developer, that's $15-30/month. For a team of 10, it's $300-800/month — just for context loading.
+**The problem:** every Claude Code, Cursor, or Copilot session starts by reading
+source files to learn the same layout, conventions, and entry points. On my
+repository that is 8,464 source tokens across 17 source files, counted by the
+tool's own estimator.
 
 **What contextly does:**
 
-1. Scans your codebase (respecting .gitignore)
-2. Analyzes code patterns via AST (Python, JS, TS, Go, Rust...)
+1. Scans the codebase, respecting .gitignore
+2. Parses Python with AST and JS/TS with regexes
 3. Detects conventions, test frameworks, dependencies, patterns
-4. Generates a compact (~300 token) context document
+4. Writes a compact context document, 312 tokens on this repo
+
+**Measured on the contextly repo, 2026-12-07:**
+- Source tokens: 8,464
+- Context file tokens: 312
+- Reduction: 96.3%
 
 **Supported tools:**
-- `contextly generate` → CLAUDE.md (for Claude Code)
-- `contextly generate --format cursor` → .cursorrules
-- `contextly generate --format copilot` → .github/copilot-instructions.md
+- `contextly generate` writes CLAUDE.md
+- `contextly generate -f cursor` writes .cursorrules
+- `contextly generate -f copilot` writes .github/copilot-instructions.md
+- `contextly generate -f generic` writes CONTEXT.md
 
-**What gets detected:**
-- Tech stack and architecture patterns (MVC, Service/Repository, etc.)
-- Code conventions (naming, indentation, quotes, type hints)
-- Dependencies with versions (pyproject.toml, package.json, Cargo.toml, go.mod)
-- Entry points and project structure
-- Test framework and location
-- Gotchas (missing tests, large files, multi-language complexity)
+**Install (pre-release, source only):**
 
-**Results on a real project:**
-- Without context: ~24,100 tokens to explain codebase
-- With contextly: ~342 tokens
-- **98.6% token reduction**
+```bash
+pip install git+https://github.com/sanyamk23/contextly.git
+```
 
-**Other features:**
-- `contextly cost` — shows exact $ savings per AI provider
-- `contextly analyze` — detailed codebase analysis
-- `contextly check` — CI integration to verify context freshness
-- GitHub Action included for auto-updating context on push
+**Other commands:**
+- `contextly cost` shows per-provider estimates
+- `contextly check --strict` exits 1 on drift, for CI
+- `contextly hook install` adds a Claude Code SessionStart hook
 
 GitHub: https://github.com/sanyamk23/contextly
 
-Would appreciate feedback on:
-1. What other AI coding cost problems should this solve?
-2. Missing language support?
-3. Any edge cases I'm missing?
+Feedback I am looking for:
+
+1. What should the brief include that it does not?
+2. Which language support is missing?
+3. What edge cases break the scan?

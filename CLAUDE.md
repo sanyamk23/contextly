@@ -1,11 +1,12 @@
-# contextly
+# contextly-cli
 
-Generate optimized AI context for your codebase. Save 60-80% on AI coding costs.
+Generate compact context files for AI coding agents.
 
 ## Tech Stack
 - **Python** (20 files)
+
 ## Architecture
-Built with pip. Small codebase (15 source files). Has 5 test files (3:1 source-to-test ratio).
+Built with pip. Medium codebase (17 source files). Has 9 test files (2:1 source-to-test ratio).
 
 ## Key Entry Points
 - `contextly/cli.py`
@@ -16,6 +17,7 @@ Built with pip. Small codebase (15 source files). Has 5 test files (3:1 source-t
 ├── .github
 │   ├── copilot-instructions.md
 │   └── workflows
+│       ├── tests.yml
 │       └── update-context.yml
 ├── .gitignore
 ├── CONTRIBUTING.md
@@ -33,6 +35,7 @@ Built with pip. Small codebase (15 source files). Has 5 test files (3:1 source-t
 │   ├── cost
 │   │   ├── __init__.py
 │   │   └── estimator.py
+│   ├── drift.py
 │   ├── generator
 │   │   ├── __init__.py
 │   │   ├── context.py
@@ -42,37 +45,37 @@ Built with pip. Small codebase (15 source files). Has 5 test files (3:1 source-t
 │   │   │   ├── cursor.j2
 │   │   │   └── generic.j2
 │   │   └── token_counter.py
+│   ├── hooks.py
 │   └── utils
 │       ├── __init__.py
 │       ├── git.py
 │       └── ignore.py
 ├── examples
-│   └── sample_output.md
-├── launch
-│   ├── devto.md
-  ... and 10 more
+  ... and 17 more
 ```
 
 ## Dependencies
-**pip** — 4 dependencies
+**pip**: 8 dependencies (3 optional)
+
 ### Core Dependencies
 - `click` >=8.0
 - `jinja2` >=3.0
 - `rich` >=13.0
 - `pathspec` >=0.11
+- `tomli` >=2.0; python_version < '3.11'
 
 ## Code Conventions
-- **Naming:** PascalCase
+- **Naming:** snake_case
 - **Indentation:** 4 spaces
 - **Quote style:** double
 - **Type hints:** Yes
 - **Docstrings:** Yes
-- **Testing:** jest-style
+- **Testing:** pytest
 
 ## Patterns
 - General purpose project
 
 
 ## Testing
-Test files: 5 files
+Test files: 9 files
 Location: `tests`

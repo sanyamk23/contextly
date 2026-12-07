@@ -3,13 +3,13 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "contextly"
-version = "0.1.0"
-description = "Generate optimized AI context for your codebase. Save 60-80% on AI coding costs."
+name = "contextly-cli"
+version = "0.2.0"
+description = "Generate compact context files for AI coding agents."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"
-authors = [{ name = "contextly contributors" }]
+authors = [{ name = "Sanyam Kumat", email = "sanyamkumat2305@gmail.com" }]
 keywords = [
     "ai",
     "llm",
@@ -41,6 +41,7 @@ dependencies = [
     "jinja2>=3.0",
     "rich>=13.0",
     "pathspec>=0.11",
+    "tomli>=2.0; python_version < '3.11'",
 ]
 
 [project.optional-dependencies]

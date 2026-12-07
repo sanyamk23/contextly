@@ -1,71 +1,50 @@
-# ai-context
+# sample-api
 
-Generate optimized AI context for your codebase. Save 60-80% on AI coding costs.
+A tiny service used to demonstrate contextly output.
 
 ## Tech Stack
-- **Python** (15 files)
+- **Python** (5 files)
+
 ## Architecture
-Built with pip. Small codebase (15 source files). Has 5 test files (3:1 source-to-test ratio).
+Built with pip. Small codebase (5 source files). Uses fastapi web application. Has 1 test file (5:1 source-to-test ratio).
 
 ## Key Entry Points
-- `ai_context/cli.py`
+- `app/main.py`
 
 ## Project Structure
 ```
-├── .gitignore
-├── LICENSE
 ├── README.md
-├── ai_context
+├── app
 │   ├── __init__.py
-│   ├── analyzer
-│   │   ├── __init__.py
-│   │   ├── ast_analyzer.py
-│   │   ├── deps.py
-│   │   ├── patterns.py
-│   │   └── scanner.py
-│   ├── cli.py
-│   ├── cost
-│   │   ├── __init__.py
-│   │   └── estimator.py
-│   ├── generator
-│   │   ├── __init__.py
-│   │   ├── context.py
-│   │   ├── templates
-│   │   │   ├── claude.md.j2
-│   │   │   ├── copilot.j2
-│   │   │   ├── cursor.j2
-│   │   │   └── generic.j2
-│   │   └── token_counter.py
-│   └── utils
+│   ├── main.py
+│   ├── models.py
+│   └── routes
 │       ├── __init__.py
-│       ├── git.py
-│       └── ignore.py
+│       └── users.py
 ├── pyproject.toml
 └── tests
-    ├── __init__.py
-    ├── test_ast_analyzer.py
-    ├── test_cli.py
-    ├── test_context_generator.py
-    └── test_scanner.py
+    └── test_users.py
 ```
 
 ## Dependencies
-**pip** — 4 dependencies
+**pip**: 3 dependencies
+
 ### Core Dependencies
-- `click` >=8.0
-- `jinja2` >=3.0
-- `rich` >=13.0
-- `pathspec` >=0.11
+- `fastapi` >=0.100.0
+- `uvicorn` >=0.20.0
+- `sqlalchemy` >=2.0
 
 ## Code Conventions
-- **Naming:** PascalCase
+- **Naming:** snake_case
 - **Indentation:** 4 spaces
 - **Quote style:** double
-- **Type hints:** Yes- **Docstrings:** Yes- **Testing:** jest-style
+- **Type hints:** Yes
+- **Docstrings:** Yes
+
 ## Patterns
-- General purpose project
+- FastAPI web application
 
 
 ## Testing
-Test files: 5 files
+Test files: 1 file
 Location: `tests`

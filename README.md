@@ -5,14 +5,19 @@
 <br/>
 
 > **Every AI coding session starts by re-reading your entire codebase.**
-> contextly fixes that — one command, 98% fewer tokens, same quality.
+> contextly replaces that with a compact brief: 312 tokens instead of 8,464
+> on this repo, a measured 96.3% reduction.
+
+> **Pre-release.** Not on PyPI or npm yet. The `contextly` name on both
+> registries belongs to unrelated projects, so install from source with the
+> command below.
 
 <br/>
 
-[![PyPI](https://img.shields.io/pypi/v/contextly?color=7c3aed&style=for-the-badge&label=PyPI)](https://pypi.org/project/contextly/)
-[![Tests](https://img.shields.io/github/actions/workflow/status/sanyamk23/contextly/update-context.yml?branch=main&label=tests&color=22c55e&style=for-the-badge)](https://github.com/sanyamk23/contextly/actions)
+[![Status](https://img.shields.io/badge/status-pre--release-orange?style=for-the-badge)](#install)
+[![Tests](https://github.com/sanyamk23/contextly/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/sanyamk23/contextly/actions/workflows/tests.yml)
 [![License](https://img.shields.io/badge/license-MIT-7c3aed?style=for-the-badge)](https://opensource.org/licenses/MIT)
-[![Python](https://img.shields.io/pypi/pyversions/contextly?color=7c3aed&style=for-the-badge)](https://pypi.org/project/contextly/)
+[![Python](https://img.shields.io/badge/python-3.9%2B-3776ab?style=for-the-badge)](https://www.python.org/)
 
 [Get Started](#-get-started-in-30-seconds) · [How It Works](#-how-it-works) · [Cost Calculator](#-see-exactly-how-much-you-save) · [CI Integration](#-keep-it-fresh-with-ci)
 
@@ -20,7 +25,7 @@
 
 ---
 
-## The $800/month Problem
+## The re-reading problem
 
 <br/>
 
@@ -30,24 +35,13 @@
 
 ### Without contextly
 
-```
-$ claude
-> Fix the auth bug
+Every session starts from the source tree. The agent reads files to learn the
+layout, conventions, and entry points again.
 
-⏳ Reading 47 files...
-   Analyzing codebase...
-   8,400 tokens burned
-   $0.025 spent
+On this repository that is **8,464 source tokens** across 17 source files,
+counted with the estimator in `contextly/cost/estimator.py`.
 
-   ...ok, what's the bug?
-```
-
-**Every session. Every question.**
-AI re-reads your entire project.
-5,000–25,000 tokens of pure waste.
-
-1 dev, 20 sessions/day = **$30/mo**
-10 devs, 20 sessions/day = **$800/mo**
+44 files, 2,234 source lines, read again before the first useful token of work.
 
 </td>
 <td width="50%" valign="top">
@@ -56,27 +50,28 @@ AI re-reads your entire project.
 
 ```
 $ contextly generate
-  ✓ CLAUDE.md (342 tokens)
+  Found 44 files (17 source, 9 tests)
+  Generated CLAUDE.md
+  Context tokens: 312
 
-$ claude
-> Fix the auth bug
-
-   342 tokens loaded
-   $0.001 spent
-
-   ...I see the bug, it's in auth.py:42
+$ contextly check
+  Found CLAUDE.md
+  Fresh
 ```
 
 **One command. Every session.**
-AI reads a 342-token cheat sheet.
-98.6% fewer context tokens.
+The agent reads a **312-token** brief with the same structure, conventions, and
+entry points.
 
-1 dev, 20 sessions/day = **$0.50/mo**
-10 devs, 20 sessions/day = **$5/mo**
+**96.3% fewer context tokens**, measured on 2026-12-07.
 
 </td>
 </tr>
 </table>
+
+The baseline is the first 30 source files, which is what `contextly cost`
+counts. A larger repository produces a larger baseline; a smaller one produces
+a smaller baseline. Run `contextly cost` on your own project for its numbers.
 
 ---
 
@@ -92,41 +87,60 @@ AI reads a 342-token cheat sheet.
 
 <br/>
 
+Measured on this repository on 2026-12-07: 8,464 source tokens against a
+312-token generated brief. Costs use the published input prices in
+`contextly/cost/estimator.py` (USD per 1M tokens, early 2026). Output tokens,
+prompt caching, and subscription pricing are not included.
+
 <table>
 <tr>
 <th>Provider</th>
 <th>Without Contextly</th>
 <th>With Contextly</th>
 <th>Saved</th>
-<th>Monthly (1 dev, 20 sessions)</th>
+<th>Monthly (10 sessions)</th>
 </tr>
 <tr>
 <td><strong>Claude Opus 4</strong></td>
-<td>$0.3615</td>
-<td>$0.0051</td>
-<td style="color:#22c55e;font-weight:bold">99%</td>
-<td style="color:#22c55e;font-weight:bold">$7.13</td>
+<td>$0.1270</td>
+<td>$0.0047</td>
+<td style="color:#22c55e;font-weight:bold">96.3%</td>
+<td style="color:#22c55e;font-weight:bold">$1.22</td>
 </tr>
 <tr>
 <td><strong>Claude Sonnet 4</strong></td>
-<td>$0.0723</td>
-<td>$0.0010</td>
-<td style="color:#22c55e;font-weight:bold">99%</td>
-<td style="color:#22c55e;font-weight:bold">$1.43</td>
+<td>$0.0254</td>
+<td>$0.0009</td>
+<td style="color:#22c55e;font-weight:bold">96.3%</td>
+<td style="color:#22c55e;font-weight:bold">$0.24</td>
 </tr>
 <tr>
 <td><strong>GPT-4o</strong></td>
-<td>$0.0603</td>
-<td>$0.0009</td>
-<td style="color:#22c55e;font-weight:bold">99%</td>
-<td style="color:#22c55e;font-weight:bold">$1.19</td>
+<td>$0.0212</td>
+<td>$0.0008</td>
+<td style="color:#22c55e;font-weight:bold">96.3%</td>
+<td style="color:#22c55e;font-weight:bold">$0.20</td>
+</tr>
+<tr>
+<td><strong>GPT-4.1</strong></td>
+<td>$0.0169</td>
+<td>$0.0006</td>
+<td style="color:#22c55e;font-weight:bold">96.3%</td>
+<td style="color:#22c55e;font-weight:bold">$0.16</td>
 </tr>
 <tr>
 <td><strong>Gemini 2.5 Pro</strong></td>
-<td>$0.0301</td>
+<td>$0.0106</td>
 <td>$0.0004</td>
-<td style="color:#22c55e;font-weight:bold">99%</td>
-<td style="color:#22c55e;font-weight:bold">$0.60</td>
+<td style="color:#22c55e;font-weight:bold">96.3%</td>
+<td style="color:#22c55e;font-weight:bold">$0.10</td>
+</tr>
+<tr>
+<td><strong>Claude Haiku 3.5</strong></td>
+<td>$0.0068</td>
+<td>$0.0002</td>
+<td style="color:#22c55e;font-weight:bold">96.3%</td>
+<td style="color:#22c55e;font-weight:bold">$0.07</td>
 </tr>
 </table>
 
@@ -134,12 +148,14 @@ AI reads a 342-token cheat sheet.
 
 ### Team Scale
 
-| Team Size | Sessions/Day | Monthly Cost (Before) | Monthly Cost (After) | **You Save** |
+Claude Sonnet 4 input pricing, 20 sessions per day, 30 days.
+
+| Team Size | Sessions/Month | Monthly Cost (Before) | Monthly Cost (After) | **You Save** |
 |---|---|---|---|---|
-| 1 dev | 20 | $14.46 | $0.20 | **$14.26/mo** |
-| 5 devs | 20 | $72.30 | $1.00 | **$71.30/mo** |
-| 10 devs | 20 | $144.60 | $2.00 | **$142.60/mo** |
-| 20 devs | 20 | $289.20 | $4.00 | **$285.20/mo** |
+| 1 dev | 600 | $15.24 | $0.56 | **$14.67/mo** |
+| 5 devs | 3,000 | $76.18 | $2.81 | **$73.37/mo** |
+| 10 devs | 6,000 | $152.35 | $5.62 | **$146.74/mo** |
+| 20 devs | 12,000 | $304.70 | $11.23 | **$293.47/mo** |
 
 ---
 
@@ -166,9 +182,9 @@ contextly doesn't just list your files. It does **real analysis**:
 | Layer | What it detects |
 |---|---|
 | **Structure** | Directory tree, entry points, file categorization (source/test/config/doc) |
-| **Code** | Python AST parsing, JS/TS regex extraction — classes, functions, decorators, imports |
+| **Code** | Python AST parsing, JS/TS regex extraction: classes, functions, decorators, imports |
 | **Conventions** | Naming style, indentation, quotes, type hints, docstrings |
-| **Dependencies** | pyproject.toml, package.json, Cargo.toml, go.mod, Gemfile — with versions |
+| **Dependencies** | pyproject.toml, package.json, Cargo.toml, go.mod, Gemfile, with versions |
 | **Patterns** | Frameworks (Flask, FastAPI, Express), architecture (MVC, Service/Repository, Middleware) |
 | **Testing** | Framework detection (pytest, jest), test location, source-to-test ratio |
 | **Gotchas** | Missing tests, large files, multi-language complexity, heavy config |
@@ -182,7 +198,7 @@ contextly doesn't just list your files. It does **real analysis**:
 ### 1. Install
 
 ```bash
-pip install contextly
+pip install git+https://github.com/sanyamk23/contextly.git
 ```
 
 ### 2. Generate
@@ -251,7 +267,7 @@ The generated file is auto-detected by your AI tool. Done.
 <summary><strong>Python (FastAPI / Django / Flask)</strong></summary>
 
 ```bash
-pip install contextly
+pip install git+https://github.com/sanyamk23/contextly.git
 cd my-python-app
 contextly generate           # → CLAUDE.md
 contextly cost               # see savings
@@ -265,7 +281,7 @@ contextly detects: pyproject.toml deps, snake_case conventions, pytest, async pa
 <summary><strong>TypeScript / JavaScript (Next.js / Express / React)</strong></summary>
 
 ```bash
-npm install -g contextly     # (or pip install contextly)
+pip install git+https://github.com/sanyamk23/contextly.git     # (source install, npm package is unrelated)
 cd my-js-app
 contextly generate -f cursor  # → .cursorrules
 ```
@@ -278,7 +294,7 @@ contextly detects: package.json deps, ES modules, Jest/Vitest, React patterns.
 <summary><strong>Go</strong></summary>
 
 ```bash
-pip install contextly
+pip install git+https://github.com/sanyamk23/contextly.git
 cd my-go-app
 contextly generate -f generic
 ```
@@ -291,7 +307,7 @@ contextly detects: go.mod deps, Go conventions, test patterns.
 <summary><strong>Rust</strong></summary>
 
 ```bash
-pip install contextly
+pip install git+https://github.com/sanyamk23/contextly.git
 cd my-rust-app
 contextly generate -f generic
 ```
@@ -323,7 +339,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install contextly
+      - run: pip install git+https://github.com/sanyamk23/contextly.git
       - run: contextly generate
       - run: contextly generate -f cursor
       - run: contextly generate -f copilot
@@ -338,6 +354,25 @@ jobs:
 <br/>
 
 Your context files stay up to date automatically. Every developer on your team benefits.
+
+---
+
+## Keep Claude Code Fresh with a Hook
+
+<br/>
+
+`contextly check --strict` compares the context file against the newest source
+commit and verifies that every listed entry point still exists. Wire it into a
+Claude Code `SessionStart` hook so a stale brief is reported before the first
+prompt:
+
+```bash
+contextly hook install
+```
+
+This writes a handler to `.claude/settings.json` without touching your other
+hooks. At session start it prints nothing when the file is fresh, and a short
+warning when it is not. Remove it with `contextly hook uninstall`.
 
 ---
 
@@ -371,6 +406,10 @@ Your context files stay up to date automatically. Every developer on your team b
 | `contextly cost` | Token cost breakdown |
 | `contextly cost --team` | Team-wide estimates |
 | `contextly check` | Verify context freshness |
+| `contextly check --strict` | Exit 1 on drift, for CI |
+| `contextly hook install` | Add a Claude Code SessionStart hook |
+| `contextly hook run` | Report drift to Claude Code |
+| `contextly hook uninstall` | Remove the hook |
 
 </td>
 </tr>
@@ -413,7 +452,7 @@ Uses FastAPI web application. Service/Repository pattern.
 └── README.md
 
 ## Dependencies
-**pip** — 12 dependencies (3 dev)
+**pip**: 12 dependencies (3 dev)
 - `fastapi` >=0.100.0
 - `uvicorn` >=0.20.0
 - `sqlalchemy` >=2.0
@@ -447,9 +486,9 @@ Framework: pytest | Files: 12 | Location: tests
 | **JavaScript / TypeScript** | Regex-based | package.json |
 | **Go** | Regex-based | go.mod |
 | **Rust** | Regex-based | Cargo.toml |
-| **Ruby** | — | Gemfile |
-| **Java / Kotlin** | — | — |
-| **C / C++** | — | — |
+| **Ruby** | n/a | Gemfile |
+| **Java / Kotlin** | n/a | n/a |
+| **C / C++** | n/a | n/a |
 
 ---
 
@@ -469,19 +508,20 @@ pytest
 
 ### Roadmap
 
+- [x] Claude Code `SessionStart` hook with drift detection
 - [ ] Incremental context updates (diff-based merging)
 - [ ] VS Code extension
 - [ ] Monorepo workspace support
 - [ ] Language-specific deep analysis (Go, Rust, Java)
 - [ ] Team context sharing registry
 - [ ] Pre-commit hook integration
-- [ ] `contextly watch` — auto-regenerate on file changes
+- [ ] `contextly watch`: auto-regenerate on file changes
 
 ---
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+MIT. See [LICENSE](LICENSE)
 
 <br/>
 
@@ -494,7 +534,7 @@ MIT — see [LICENSE](LICENSE)
 **Stop re-explaining your codebase.**
 
 ```bash
-pip install contextly && contextly generate
+pip install git+https://github.com/sanyamk23/contextly.git && contextly generate
 ```
 
 <br/>
