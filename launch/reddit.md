@@ -1,7 +1,6 @@
 # Reddit, r/programming Post
 
-Draft. Re-check the benchmark and test count immediately before posting, and
-update the install line after `contextly-cli` is on PyPI.
+Draft. Re-check the benchmark and test count immediately before posting.
 
 ## Title:
 I built contextly: a compact context file instead of re-reading the whole repo every session
@@ -10,7 +9,7 @@ I built contextly: a compact context file instead of re-reading the whole repo e
 
 **The problem:** every Claude Code, Cursor, or Copilot session starts by reading
 source files to learn the same layout, conventions, and entry points. On my
-repository that is 8,754 source tokens across 17 source files, counted by the
+repository that is 8,780 source tokens across 17 source files, counted by the
 tool's own estimator.
 
 **What contextly does:**
@@ -21,7 +20,7 @@ tool's own estimator.
 4. Writes a compact context document, 312 tokens on this repo
 
 **Measured on the contextly repo, 2026-12-07:**
-- Source tokens: 8,754
+- Source tokens: 8,780
 - Context file tokens: 312
 - Reduction: 96.4%
 
@@ -31,10 +30,10 @@ tool's own estimator.
 - `contextly generate -f copilot` writes .github/copilot-instructions.md
 - `contextly generate -f generic` writes CONTEXT.md
 
-**Install (pre-release, source only):**
+**Install:**
 
 ```bash
-pip install git+https://github.com/sanyamk23/contextly.git
+pip install contextly-cli
 ```
 
 **Other commands:**

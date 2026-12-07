@@ -1,12 +1,11 @@
 # Twitter/X Launch Thread
 
-Draft. Re-check the benchmark and test count immediately before posting, and
-update the install line after `contextly-cli` is on PyPI.
+Draft. Re-check the benchmark and test count immediately before posting.
 
 ## Tweet 1 (hook):
 Your AI coding tool re-reads your codebase every session.
 
-On my repo that is 8,754 source tokens before the first useful token of work.
+On my repo that is 8,780 source tokens before the first useful token of work.
 
 contextly turns it into a 312-token brief. 96.4% less context, measured on
 2026-12-07.
@@ -38,13 +37,13 @@ The file lives in the repo. Every session starts from it.
 
 ## Tweet 4 (demo):
 ```bash
-pip install git+https://github.com/sanyamk23/contextly.git
+pip install contextly-cli
 cd your-project
 contextly generate
 ```
 
 Measured on the contextly repo, 2026-12-07:
-- Source tokens: 8,754
+- Source tokens: 8,780
 - Context file tokens: 312
 - Reduction: 96.4%
 
@@ -61,7 +60,7 @@ Plus `contextly check --strict` for CI and a Claude Code SessionStart hook that
 reports drift before the first prompt.
 
 ## Tweet 6 (CTA):
-Open source. MIT. 67 tests passing. Pre-release, install from source.
+Open source. MIT. 67 tests passing. Install with `pip install contextly-cli`.
 
 https://github.com/sanyamk23/contextly
 

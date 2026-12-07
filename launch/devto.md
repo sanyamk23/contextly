@@ -1,7 +1,6 @@
 # Dev.to Article
 
-Draft. Re-check the benchmark and test count immediately before posting, and
-update the install line after `contextly-cli` is on PyPI.
+Draft. Re-check the benchmark and test count immediately before posting.
 
 ## Title:
 Your AI Tools Re-Read Your Codebase Every Session. Here Is the Measured Cost.
@@ -15,14 +14,14 @@ Every Claude Code, Cursor, or Copilot session starts by loading source files so
 the model can learn the project layout, conventions, and entry points. That work
 repeats every session.
 
-On the contextly repository, the source files total 8,754 tokens by the tool's
+On the contextly repository, the source files total 8,780 tokens by the tool's
 own estimator. The generated context file is 312 tokens. That is a 96.4%
 reduction, measured on 2026-12-07, not estimated from a hypothetical repo.
 
 ### How It Works
 
 ```bash
-pip install git+https://github.com/sanyamk23/contextly.git
+pip install contextly-cli
 cd your-project
 contextly generate
 ```
@@ -45,11 +44,11 @@ Measured on the contextly repo:
 
 | Metric | Value |
 |---|---|
-| Source tokens | 8,754 |
+| Source tokens | 8,780 |
 | Context file tokens | 312 |
 | Reduction | 96.4% |
 | Files scanned | 44 |
-| Source lines | 2,291 |
+| Source lines | 2,293 |
 
 `contextly cost` counts up to the first 30 source files. This repo has 17,
 so the baseline is the full source set. A different repository will produce different numbers. Run
@@ -61,10 +60,10 @@ Input pricing from `contextly/cost/estimator.py`, USD per 1M tokens, early 2026.
 
 | Provider | Without Context | With Context | Saved |
 |---|---|---|---|
-| Claude Opus 4 | $0.1313 | $0.0047 | 96.4% |
+| Claude Opus 4 | $0.1317 | $0.0047 | 96.4% |
 | Claude Sonnet 4 | $0.0263 | $0.0009 | 96.4% |
 | GPT-4o | $0.0219 | $0.0008 | 96.4% |
-| Gemini 2.5 Pro | $0.0109 | $0.0004 | 96.4% |
+| Gemini 2.5 Pro | $0.0110 | $0.0004 | 96.4% |
 
 ### CI Integration
 
@@ -82,7 +81,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install git+https://github.com/sanyamk23/contextly.git
+      - run: pip install contextly-cli
       - run: contextly check --strict
 ```
 
@@ -109,7 +108,7 @@ prints a short drift warning, or nothing when the file is fresh. Remove it with
 ### Try It Out
 
 ```bash
-pip install git+https://github.com/sanyamk23/contextly.git
+pip install contextly-cli
 cd your-project
 contextly generate
 contextly cost

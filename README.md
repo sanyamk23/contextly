@@ -5,16 +5,17 @@
 <br/>
 
 > **Every AI coding session starts by re-reading your entire codebase.**
-> contextly replaces that with a compact brief: 312 tokens instead of 8,754
+> contextly replaces that with a compact brief: 312 tokens instead of 8,780
 > on this repo, a measured 96.4% reduction.
 
-> **Pre-release.** Not on PyPI or npm yet. The `contextly` name on both
-> registries belongs to unrelated projects, so install from source with the
-> command below.
+> **Install:** `pip install contextly-cli`
+>
+> The `contextly` name on PyPI and npm belongs to unrelated projects. The
+> distribution is `contextly-cli`; the command is still `contextly`.
 
 <br/>
 
-[![Status](https://img.shields.io/badge/status-pre--release-orange?style=for-the-badge)](#install)
+[![Status](https://img.shields.io/badge/status-beta-blue?style=for-the-badge)](#install)
 [![Tests](https://github.com/sanyamk23/contextly/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/sanyamk23/contextly/actions/workflows/tests.yml)
 [![License](https://img.shields.io/badge/license-MIT-7c3aed?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776ab?style=for-the-badge)](https://www.python.org/)
@@ -38,10 +39,10 @@
 Every session starts from the source tree. The agent reads files to learn the
 layout, conventions, and entry points again.
 
-On this repository that is **8,754 source tokens** across 17 source files,
+On this repository that is **8,780 source tokens** across 17 source files,
 counted with the estimator in `contextly/cost/estimator.py`.
 
-44 files, 2,291 source lines, read again before the first useful token of work.
+44 files, 2,293 source lines, read again before the first useful token of work.
 
 </td>
 <td width="50%" valign="top">
@@ -87,7 +88,7 @@ a smaller baseline. Run `contextly cost` on your own project for its numbers.
 
 <br/>
 
-Measured on this repository on 2026-12-07: 8,754 source tokens against a
+Measured on this repository on 2026-12-07: 8,780 source tokens against a
 312-token generated brief. Costs use the published input prices in
 `contextly/cost/estimator.py` (USD per 1M tokens, early 2026). Output tokens,
 prompt caching, and subscription pricing are not included.
@@ -102,7 +103,7 @@ prompt caching, and subscription pricing are not included.
 </tr>
 <tr>
 <td><strong>Claude Opus 4</strong></td>
-<td>$0.1313</td>
+<td>$0.1317</td>
 <td>$0.0047</td>
 <td style="color:#22c55e;font-weight:bold">96.4%</td>
 <td style="color:#22c55e;font-weight:bold">$1.27</td>
@@ -123,14 +124,14 @@ prompt caching, and subscription pricing are not included.
 </tr>
 <tr>
 <td><strong>GPT-4.1</strong></td>
-<td>$0.0175</td>
+<td>$0.0176</td>
 <td>$0.0006</td>
 <td style="color:#22c55e;font-weight:bold">96.4%</td>
 <td style="color:#22c55e;font-weight:bold">$0.17</td>
 </tr>
 <tr>
 <td><strong>Gemini 2.5 Pro</strong></td>
-<td>$0.0109</td>
+<td>$0.0110</td>
 <td>$0.0004</td>
 <td style="color:#22c55e;font-weight:bold">96.4%</td>
 <td style="color:#22c55e;font-weight:bold">$0.11</td>
@@ -152,10 +153,10 @@ Claude Sonnet 4 input pricing, 20 sessions per day, 30 days.
 
 | Team Size | Sessions/Month | Monthly Cost (Before) | Monthly Cost (After) | **You Save** |
 |---|---|---|---|---|
-| 1 dev | 600 | $15.76 | $0.56 | **$15.20/mo** |
-| 5 devs | 3,000 | $78.79 | $2.81 | **$75.98/mo** |
-| 10 devs | 6,000 | $157.57 | $5.62 | **$151.96/mo** |
-| 20 devs | 12,000 | $315.14 | $11.23 | **$303.91/mo** |
+| 1 dev | 600 | $15.80 | $0.56 | **$15.24/mo** |
+| 5 devs | 3,000 | $79.02 | $2.81 | **$76.21/mo** |
+| 10 devs | 6,000 | $158.04 | $5.62 | **$152.42/mo** |
+| 20 devs | 12,000 | $316.08 | $11.23 | **$304.85/mo** |
 
 ---
 
@@ -198,7 +199,7 @@ contextly doesn't just list your files. It does **real analysis**:
 ### 1. Install
 
 ```bash
-pip install git+https://github.com/sanyamk23/contextly.git
+pip install contextly-cli
 ```
 
 ### 2. Generate
@@ -267,7 +268,7 @@ The generated file is auto-detected by your AI tool. Done.
 <summary><strong>Python (FastAPI / Django / Flask)</strong></summary>
 
 ```bash
-pip install git+https://github.com/sanyamk23/contextly.git
+pip install contextly-cli
 cd my-python-app
 contextly generate           # → CLAUDE.md
 contextly cost               # see savings
@@ -281,7 +282,7 @@ contextly detects: pyproject.toml deps, snake_case conventions, pytest, async pa
 <summary><strong>TypeScript / JavaScript (Next.js / Express / React)</strong></summary>
 
 ```bash
-pip install git+https://github.com/sanyamk23/contextly.git     # (source install, npm package is unrelated)
+pip install contextly-cli     # (the npm package of the same name is unrelated)
 cd my-js-app
 contextly generate -f cursor  # → .cursorrules
 ```
@@ -294,7 +295,7 @@ contextly detects: package.json deps, ES modules, Jest/Vitest, React patterns.
 <summary><strong>Go</strong></summary>
 
 ```bash
-pip install git+https://github.com/sanyamk23/contextly.git
+pip install contextly-cli
 cd my-go-app
 contextly generate -f generic
 ```
@@ -307,7 +308,7 @@ contextly detects: go.mod deps, Go conventions, test patterns.
 <summary><strong>Rust</strong></summary>
 
 ```bash
-pip install git+https://github.com/sanyamk23/contextly.git
+pip install contextly-cli
 cd my-rust-app
 contextly generate -f generic
 ```
@@ -339,7 +340,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install git+https://github.com/sanyamk23/contextly.git
+      - run: pip install contextly-cli
       - run: contextly generate
       - run: contextly generate -f cursor
       - run: contextly generate -f copilot
@@ -534,7 +535,7 @@ MIT. See [LICENSE](LICENSE)
 **Stop re-explaining your codebase.**
 
 ```bash
-pip install git+https://github.com/sanyamk23/contextly.git && contextly generate
+pip install contextly-cli && contextly generate
 ```
 
 <br/>

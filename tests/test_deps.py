@@ -25,8 +25,8 @@ def test_inline_dependency_array(tmp_path: Path) -> None:
     result = analyze_dependencies(tmp_path)
 
     assert result is not None
-    assert names(result.dependencies) == ["fastapi", "uvicorn"]
-    assert result.dependencies[1].version == "[standard]>=0.20.0"
+    assert names(result.dependencies) == ["fastapi", "uvicorn[standard]"]
+    assert result.dependencies[1].version == ">=0.20.0"
 
 
 def test_multiline_dependency_array(tmp_path: Path) -> None:
@@ -81,7 +81,7 @@ def test_bracketed_extra_does_not_break_the_array(tmp_path: Path) -> None:
     result = analyze_dependencies(tmp_path)
 
     assert result is not None
-    assert names(result.dependencies) == ["requests", "httpx"]
+    assert names(result.dependencies) == ["requests[socks]", "httpx"]
 
 
 def test_invalid_toml_falls_back_to_requirements(tmp_path: Path) -> None:

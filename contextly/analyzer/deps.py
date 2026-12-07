@@ -98,7 +98,9 @@ def _add_pip_dependency(
 ) -> None:
     """Record one PEP 508 requirement string."""
     spec = spec.strip()
-    match = re.match(r"[A-Za-z0-9_.-]+", spec)
+    # Keep extras attached to the name: uvicorn[standard]>=0.20.0 should not
+    # render as a version that starts with a bracket.
+    match = re.match(r"[A-Za-z0-9_.-]+(?:\[[^\]]*\])?", spec)
     if not match:
         return
 
